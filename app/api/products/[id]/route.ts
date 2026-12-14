@@ -4,7 +4,10 @@ import { adminDb } from "@/lib/utils/firebase-admin-util"
 import { verifyAdminToken } from "@/lib/utils/auth-utils"
 import { Timestamp, FieldValue } from "firebase-admin/firestore"
 import type { Product } from "@/lib/models/models"
-import { revalidateProducts } from "@/lib/utils/revalidate-util"
+import {
+  revalidateCoffretsForProducts,
+  revalidateProducts,
+} from "@/lib/utils/revalidate-util"
 import { notifyProductIndexing } from "@/lib/services/google-indexing-service"
 import { generateSlug } from "@/lib/urls/product-url"
 
@@ -179,6 +182,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     // Revalidate products cache and record an audit log
     await revalidateProducts("update", { id, name: updatedProduct.name })
+    await revalidateCoffretsForProducts([id], "product-update")
 
     // Notify Google Indexing API (fire-and-forget)
     const slug = generateSlug(updatedProduct.name, { includeBrand: updatedProduct.brand })
@@ -212,6 +216,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     // Revalidate products cache and record an audit log
     const deletedData = doc.data()!
     await revalidateProducts("delete", { id, name: deletedData?.name || null })
+    await revalidateCoffretsForProducts([id], "product-delete")
 
     // Notify Google Indexing API of removal (fire-and-forget)
     const slug = generateSlug(deletedData.name || "", { includeBrand: deletedData.brand })

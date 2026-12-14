@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { revalidateTag } from "next/cache"
 import type { Coffret } from "@/lib/models/models"
 import { notifyCoffretIndexing } from "@/lib/services/google-indexing-service"
 import { generateSlug } from "@/lib/urls/product-url"
 import { verifyAdminToken } from "@/lib/utils/auth-utils"
+import { revalidateCoffrets } from "@/lib/utils/revalidate-util"
 
 const COFFRETS_COLLECTION = "coffrets"
 
@@ -87,7 +87,7 @@ export async function PUT(
         ) as Coffret
 
         // Revalidate the coffrets cache
-        revalidateTag("coffrets","default")
+        await revalidateCoffrets("update", { id })
 
         // Notify Google Indexing API (fire-and-forget)
         const slug = generateSlug(updatedCoffret.name)
@@ -130,7 +130,7 @@ export async function DELETE(
         await adminDb.collection(COFFRETS_COLLECTION).doc(id).delete()
 
         // Revalidate the coffrets cache
-        revalidateTag("coffrets","default")
+        await revalidateCoffrets("delete", { id })
 
         // Notify Google Indexing API of removal (fire-and-forget)
         const slug = generateSlug(coffretName)

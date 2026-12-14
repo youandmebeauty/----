@@ -9,6 +9,7 @@ const categories = [
     image: "/categories/skincare.webp",
     href: "/shop?category=soins",
     rotation: -2,
+    shadowOffset: [-4, 8],
   },
   {
     id: "maquillage",
@@ -16,6 +17,7 @@ const categories = [
     image: "/categories/makeup.webp",
     href: "/shop?category=maquillage",
     rotation: 3,
+    shadowOffset: [3, 5],
   },
   {
     id: "parfum",
@@ -23,6 +25,7 @@ const categories = [
     image: "/categories/perfume.webp",
     href: "/shop?category=parfum",
     rotation: -3,
+    shadowOffset: [-2, 9],
   },
   {
     id: "maman-bebe",
@@ -30,6 +33,7 @@ const categories = [
     image: "/categories/maman-bebe.webp",
     href: "/shop?category=maman-bebe",
     rotation: 2,
+    shadowOffset: [4, 6],
   },
   // {
   //   id: "outils",
@@ -121,7 +125,7 @@ export  function Categories() {
               <div 
                 className="absolute inset-0 bg-black/10 blur-xl -z-10 opacity-50 transition-opacity duration-300 group-hover:opacity-70"
                 style={{
-                  transform: `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 + 5}px)`,
+                  transform: `translate(${category.shadowOffset[0]}px, ${category.shadowOffset[1]}px)`,
                 }}
               />
             </a>

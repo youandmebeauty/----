@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { revalidateProducts } from "@/lib/utils/revalidate-util"
+import {
+  revalidateCoffretsForProducts,
+  revalidateProducts,
+} from "@/lib/utils/revalidate-util"
 
 // Protected on-demand revalidation endpoint.
 // Expects header `x-revalidate-secret` to match `process.env.REVALIDATE_SECRET`.
@@ -16,8 +19,15 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}))
     const action = body?.action || "external-update"
     const meta = body?.meta || {}
+    const productIds = Array.isArray(meta.productIds)
+      ? [...new Set<string>(meta.productIds.filter((id: unknown): id is string => typeof id === "string"))]
+      : []
 
-    await revalidateProducts(action, meta)
+    try {
+      await revalidateCoffretsForProducts(productIds, action)
+    } finally {
+      await revalidateProducts(action, meta)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (e) {

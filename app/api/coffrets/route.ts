@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server"
-import { revalidateTag } from "next/cache"
 import type { Coffret } from "@/lib/models/models"
 import { Timestamp } from "firebase-admin/firestore"
 import { notifyCoffretIndexing } from "@/lib/services/google-indexing-service"
 import { generateSlug } from "@/lib/urls/product-url"
 import { verifyAdminToken } from "@/lib/utils/auth-utils"
+import { revalidateCoffrets } from "@/lib/utils/revalidate-util"
 
 const COFFRETS_COLLECTION = "coffrets"
 
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
         ) as Coffret
 
         // Revalidate the coffrets cache
-        revalidateTag("coffrets", "default")
+        await revalidateCoffrets("create", { id: docRef.id })
 
         // Notify Google Indexing API (fire-and-forget)
         const slug = generateSlug(newCoffret.name)

@@ -20,7 +20,7 @@ const cachedFunction = unstable_cache(
   },
   ["coffrets"],
   {
-    revalidate: false, // Cache indefinitely until explicitly invalidated
+    revalidate: false,
     tags: ["coffrets"], // Tag for cache invalidation
   }
 )

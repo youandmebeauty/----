@@ -31,3 +31,4 @@ serviceAccountKey.json
 *-firebase-adminsdk-*.json
 /posts
 /sync
+AGENTS.md

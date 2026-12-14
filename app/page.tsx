@@ -73,6 +73,7 @@ export const metadata: Metadata = {
   },
 }
 export default async function Home() {
+  const nonce = (await headers()).get("x-nonce") || ""
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -90,7 +91,7 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      <JsonLd data={jsonLd} />
+      <JsonLd data={jsonLd} nonce={nonce} />
       <main>
         <section aria-label="Hero section">
           <ScrollAnimation
